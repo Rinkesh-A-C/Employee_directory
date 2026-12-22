@@ -4,7 +4,7 @@ A full-stack company employee directory for managing staff profiles, departments
 
 ## Live Website (Vercel)
 
-- **Public App Link:** `https://employee-directory-five-rho.vercel.app/`  
+- **Public App Link:** `(https://employee-directory-five-rho.vercel.app/}`  
   
 
 ## Features
