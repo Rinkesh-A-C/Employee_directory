@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express, { type Response } from 'express';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -1249,8 +1250,25 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Employee Directory server running on http://0.0.0.0:${PORT}`);
+    console.log(`\nEmployee Directory server is running:`);
+    console.log(`  Local:   http://localhost:${PORT}`);
+    const nets = os.networkInterfaces();
+    for (const entries of Object.values(nets)) {
+      for (const net of entries ?? []) {
+        if (net.family === 'IPv4' && !net.internal) {
+          console.log(`  Network: http://${net.address}:${PORT}  (same Wi-Fi)`);
+        }
+      }
+    }
+    console.log(
+      `  Any device (HTTPS): Forward port ${PORT} in VS Code -> Ports tab -> set Visibility to Public\n`,
+    );
   });
 }
 
-startServer();
+if (!process.env['VERCEL']) {
+  void startServer();
+}
+
+export default app;
+

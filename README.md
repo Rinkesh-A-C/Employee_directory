@@ -38,22 +38,16 @@ A full-stack company employee directory for managing staff profiles, departments
 
 ## Deploy on Vercel
 
+This repository includes `api/index.ts` (Vercel Serverless Express wrapper), `vercel.json` (`/api/*` rewrites + SPA fallback), and automatic TLS SSL for Neon (`*.neon.tech` / `sslmode=require`).
+
 1. Go to [Vercel](https://vercel.com) and sign in with GitHub.
-2. Click **Add New → Project** and import this GitHub repository.
-3. Configure the build settings:
-   - **Framework Preset:** `Vite`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-4. Set **Environment Variables** in **Project Settings → Environment Variables** (do **not** commit secrets to GitHub):
+2. Click **Add New → Project** and import this GitHub repository (`vercel.json` automatically configures **Vite**, `npm run build`, and `dist`).
+3. Set **Environment Variables** in **Project Settings → Environment Variables** (do **not** commit secrets to GitHub):
 
    | Variable | Required | Description |
    | --- | --- | --- |
-   | `SQL_HOST` | Yes | PostgreSQL host (without `postgres://`). |
-   | `SQL_DB_NAME` | Yes | PostgreSQL database name. |
-   | `SQL_USER` | Yes | PostgreSQL username for the app server. |
-   | `SQL_PASSWORD` | Yes | PostgreSQL password for the app server. |
-   | `SQL_ADMIN_USER` | For migrations | PostgreSQL admin username used by `drizzle-kit`. |
-   | `SQL_ADMIN_PASSWORD` | For migrations | PostgreSQL admin password used by `drizzle-kit`. |
+   | `DATABASE_URL` | Recommended | Full PostgreSQL connection string from Neon (e.g., `postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require`). Alternatively, set `SQL_HOST`, `SQL_DB_NAME`, `SQL_USER`, and `SQL_PASSWORD`. |
+   | `ADMIN_SESSION_SECRET` | Yes | A long random string (30+ characters) so login sessions stay valid across serverless instances. |
    | `DIRECTORY_ADMIN_EMAIL` | Optional | Overrides the default administrator email. |
    | `DIRECTORY_ADMIN_PASSWORD` | Optional | Server-side override for the administrator password. |
    | `EMAILJS_SERVICE_ID` | Optional | Default EmailJS Service ID (can also be configured in **Admin Console → EmailJS Alerts**). |
@@ -61,15 +55,12 @@ A full-stack company employee directory for managing staff profiles, departments
    | `EMAILJS_PUBLIC_KEY` | Optional | Default EmailJS Public Key. |
    | `APP_URL` | Optional | Your live Vercel URL (e.g., `https://your-project-name.vercel.app`). |
 
-   > **Important backend note for Vercel:** This repository currently runs Express as a standalone server (`server.ts` calling `app.listen(...)`). To make the `/api/*` routes work on Vercel, either wrap and export the Express `app` as a Vercel Serverless Function (e.g., `api/index.ts` without `app.listen()`, paired with `vercel.json` rewrites for `/api/*` and SPA routes) or host the Express API separately and proxy `/api/*` requests to it.
-   >
-   > **Note on PostgreSQL SSL:** `src/db/index.ts` connects using `SQL_HOST`, `SQL_USER`, `SQL_PASSWORD`, and `SQL_DB_NAME` without explicit SSL options, and `src/db/drizzle.config.ts` sets `ssl: false`. Hosted PostgreSQL providers used with Vercel (such as Neon or Supabase) typically require TLS/SSL—enable SSL in your database pool and Drizzle config before running migrations.
-
-5. Push the database schema from your machine using your hosted PostgreSQL credentials:
+4. Push the database schema to Neon from your computer (one time):
    ```bash
-   npx drizzle-kit push --config=src/db/drizzle.config.ts --force
+   DATABASE_URL="YOUR_NEON_CONNECTION_STRING" npx drizzle-kit push --config=src/db/drizzle.config.ts --force
    ```
-6. Click **Deploy**. Once deployment succeeds, copy your public `https://<project-name>.vercel.app` URL from the Vercel dashboard and update the **Live Website (Vercel)** link at the top of this README.
+   *(On Windows PowerShell: `$env:DATABASE_URL="YOUR_NEON_CONNECTION_STRING"; npx drizzle-kit push --config=src/db/drizzle.config.ts --force`)*
+5. Click **Deploy** (or **Redeploy**). Once deployment succeeds, copy your public `https://<project-name>.vercel.app` URL from the Vercel dashboard and update the **Live Website (Vercel)** link at the top of this README.
 
 ## Local Development
 
