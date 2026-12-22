@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Employee Directory",
+  "description": "Searchable company employee directory storing and displaying staff profiles, departments, contact details, and reporting lines.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
